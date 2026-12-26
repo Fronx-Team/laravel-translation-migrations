@@ -1,0 +1,30 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        $teamKey = config('translation-migrations.team_foreign_key');
+
+        Schema::create(config('translation-migrations.translations_table'), function (Blueprint $table) use ($teamKey) {
+            $table->uuid('id')->primary();
+            $table->string($teamKey)->nullable()->index();
+            $table->foreignUuid('language_id')->constrained(config('translation-migrations.languages_table'))->cascadeOnDelete();
+            $table->string('key');
+            $table->text('value');
+            $table->boolean('is_overridden')->default(false);
+            $table->timestamps();
+
+            $table->unique(['language_id', 'key']);
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists(config('translation-migrations.translations_table'));
+    }
+};
